@@ -34,3 +34,4 @@ GitHub Pages can publish static HTML/CSS/JS from a repository, but GitHub's poli
 
 ## Contact form note
 The current form uses a `mailto:` link and does not submit data to a server. It opens the visitor's configured email app. For reliable online lead capture, connect a form service or a backend and publish its privacy disclosure before launch.
+## Cloudfare deployment testing.
