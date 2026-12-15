@@ -23,14 +23,53 @@ document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 
 // Static-hosting-friendly enquiry: opens the visitor's email app. Replace this
 // placeholder with the company's real enquiry inbox before publishing.
-const CONTACT_EMAIL = 'hello@kuvioncorp.com';
-document.getElementById('contactForm').addEventListener('submit', event => {
-  event.preventDefault();
-  const form = new FormData(event.currentTarget);
-  const subject = encodeURIComponent(`Website enquiry - ${form.get('service')}`);
-  const body = encodeURIComponent(
-    `Name: ${form.get('name')}\nEmail: ${form.get('email')}\nCompany: ${form.get('company') || 'Not provided'}\nService: ${form.get('service')}\n\nMessage:\n${form.get('message')}`
-  );
-  document.querySelector('.form-status').textContent = 'Opening your email application with the enquiry details…';
-  window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+
+const contactForm = document.getElementById('contactForm');
+
+contactForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const formStatus = document.querySelector('.form-status');
+    const submitButton = contactForm.querySelector('.form-submit');
+
+    const formData = Object.fromEntries(
+        new FormData(contactForm).entries()
+    );
+
+    formData._subject = `New Kuvioncorp Website Enquiry - ${formData.service}`;
+    formData._template = 'table';
+
+    submitButton.disabled = true;
+    formStatus.textContent = 'Sending your enquiry...';
+
+    try {
+        const response = await fetch(
+            'https://formsubmit.co/ajax/support@kuvioncorp.com',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error('Unable to send enquiry.');
+        }
+
+        formStatus.textContent =
+            'Thank you! Your enquiry has been sent successfully.';
+
+        contactForm.reset();
+
+    } catch (error) {
+        formStatus.textContent =
+            'Unable to send your enquiry. Please try again or email support@kuvioncorp.com.';
+    } finally {
+        submitButton.disabled = false;
+    }
 });
